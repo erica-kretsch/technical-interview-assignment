@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 using TaskManager.Api;
 using TaskManager.Api.Services;
@@ -24,37 +23,29 @@ builder.Services
     {
         options.InvalidModelStateResponseFactory = ctx =>
         {
-            string? errorField = null;
-            ModelStateEntry? stateEntry = null;
-
+            (string Field, string Message)? knownError = null;
             foreach (var (key, value) in ctx.ModelState)
             {
-                if (key == nameof(UserTask.Title) || key == "$.title")
+                if (key is nameof(UserTask.Title))
                 {
-                    errorField = "title";
-                    stateEntry = value;
+                    knownError = ("title", value.Errors.First().ErrorMessage);
                     break;
                 }
-
-                if (key == nameof(UserTask.Priority) || key == "$.priority")
+                if (key is "$.title")
                 {
-                    errorField = "priority";
-                    stateEntry = value;
+                    knownError = ("title", "Title must be a string between 1 and 120 characters.");
+                    break;
+                }
+                if (key is nameof(UserTask.Priority) or "$.priority")
+                {
+                    knownError = ("priority", "Priority must be 'low', 'medium', or 'high'.");
                     break;
                 }
             }
 
-            if (errorField is null)
-            {
-                return new BadRequestObjectResult(ctx.ModelState);
-            }
-
-            return new UnprocessableEntityObjectResult(
-                new
-                {
-                    Field = errorField,
-                    Message = stateEntry!.Errors.First().ErrorMessage
-                });
+            return knownError is null
+                ? new BadRequestObjectResult(ctx.ModelState)
+                : new UnprocessableEntityObjectResult(new { knownError.Value.Field, knownError.Value.Message });
         };
     });
 
