@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace TaskManager.Api.Tests;
@@ -98,6 +99,8 @@ public class CreateTaskValidationTests
     {
         using var client = new NoDbTaskManagerFactory().CreateClient();
         var payload = new { title = new string('0', 120), priority = "medium" };
+
+
         var response = await client.PostAsJsonAsync("/tasks", payload);
 
 
@@ -109,6 +112,11 @@ public class CreateTaskValidationTests
     {
         using var client = new NoDbTaskManagerFactory().CreateClient();
         var payload = new { title = new string('0', 120), priority = "medium", dueDate = "2024-06-01" };
+
+
         var response = await client.PostAsJsonAsync("/tasks", payload);
+
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
     }
 }
