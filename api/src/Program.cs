@@ -9,9 +9,7 @@ using TaskManager.Api.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not found.");
-builder.Services.AddTaskRepository(connectionString);
+builder.Services.AddTaskRepository(builder.Configuration);
 
 builder.Services
     .AddControllers()

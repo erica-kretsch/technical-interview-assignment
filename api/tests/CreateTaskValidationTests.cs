@@ -1,0 +1,114 @@
+﻿using System.Net;
+using System.Text.Json;
+
+namespace TaskManager.Api.Tests;
+
+public class CreateTaskValidationTests
+{
+    [Test]
+    public async Task MissingTitle()
+    {
+        using var client = new NoDbTaskManagerFactory().CreateClient();
+        var payload = new { priority = "medium" };
+
+
+        var response = await client.PostAsJsonAsync("/tasks", payload);
+
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+
+        using var doc = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var field = doc?.RootElement.GetProperty("field").GetString();
+
+        Assert.That(field, Is.EqualTo("title"));
+    }
+
+    [Test]
+    public async Task EmptyTitle()
+    {
+        using var client = new NoDbTaskManagerFactory().CreateClient();
+        var payload = new { title = "", priority = "medium" };
+
+
+        var response = await client.PostAsJsonAsync("/tasks", payload);
+
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+
+        using var doc = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var field = doc?.RootElement.GetProperty("field").GetString();
+
+        Assert.That(field, Is.EqualTo("title"));
+    }
+
+    [Test]
+    public async Task LongTitle()
+    {
+        using var client = new NoDbTaskManagerFactory().CreateClient();
+        var payload = new { title = new string('0', 121), priority = "medium" };
+
+        var response = await client.PostAsJsonAsync("/tasks", payload);
+
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+
+        using var doc = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var field = doc?.RootElement.GetProperty("field").GetString();
+
+        Assert.That(field, Is.EqualTo("title"));
+    }
+
+    [Test]
+    public async Task MissingPriority()
+    {
+        using var client = new NoDbTaskManagerFactory().CreateClient();
+        var payload = new { title = new string('0', 120) };
+
+
+        var response = await client.PostAsJsonAsync("/tasks", payload);
+
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+
+        using var doc = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var field = doc?.RootElement.GetProperty("field").GetString();
+
+        Assert.That(field, Is.EqualTo("priority"));
+    }
+
+    [Test]
+    public async Task InvalidPriority()
+    {
+        using var client = new NoDbTaskManagerFactory().CreateClient();
+        var payload = new { title = new string('0', 120), priority = "media" };
+
+        var response = await client.PostAsJsonAsync("/tasks", payload);
+
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+
+        using var doc = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        var field = doc?.RootElement.GetProperty("field").GetString();
+
+        Assert.That(field, Is.EqualTo("priority"));
+    }
+
+    [Test]
+    public async Task NoDueDate()
+    {
+        using var client = new NoDbTaskManagerFactory().CreateClient();
+        var payload = new { title = new string('0', 120), priority = "medium" };
+        var response = await client.PostAsJsonAsync("/tasks", payload);
+
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+    }
+
+    [Test]
+    public async Task WithAllFields()
+    {
+        using var client = new NoDbTaskManagerFactory().CreateClient();
+        var payload = new { title = new string('0', 120), priority = "medium", dueDate = "2024-06-01" };
+        var response = await client.PostAsJsonAsync("/tasks", payload);
+    }
+}

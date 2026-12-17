@@ -15,7 +15,7 @@ public record UserTask(
     [Required(AllowEmptyStrings = false), StringLength(120)]
     string Title,
     [Required]
-    UserTaskPriority Priority,
+    UserTaskPriority? Priority,
     DateOnly? DueDate,
     [property: JsonPropertyName("done")]
     bool IsDone,
