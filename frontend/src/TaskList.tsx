@@ -19,7 +19,7 @@ export function TaskList({ tasks, onEditTaskDone, onDeleteTask }: TaskListProps)
     if (!tasks?.length) {
         return (
             <p>
-                No items to display
+                No tasks yet. Create one to get started.
             </p>
         );
     }
