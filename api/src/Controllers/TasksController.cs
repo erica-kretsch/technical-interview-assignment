@@ -18,7 +18,7 @@ public class TasksController(ITaskRepository repository) : ControllerBase
                 _ => repository.GetFilteredAsync(done, priority)
             })
             .OrderBy(t => t.IsDone ? 1 : 0)
-            .ThenByDescending(t => t.Id)
+            .ThenByDescending(t => t.CreatedAt)
             .ToListAsync();
 
     [HttpPost]

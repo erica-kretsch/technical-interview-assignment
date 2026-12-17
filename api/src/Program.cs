@@ -23,7 +23,7 @@ builder.Services
     {
         options.InvalidModelStateResponseFactory = ctx =>
         {
-            if (ctx.ModelState.Keys.Except([nameof(UserTask.Title)]).Any())
+            if (ctx.ModelState.Keys.Except([nameof(UserTask.Title), nameof(UserTask.Priority)]).Any())
             {
                 return new BadRequestObjectResult(ctx.ModelState);
             }
