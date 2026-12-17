@@ -45,8 +45,6 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-app.UseHttpsRedirection();
-
 app.UseCors(options =>
 {
     options.WithOrigins(
