@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 using TaskManager.Api;
 using TaskManager.Api.Services;
@@ -23,21 +24,37 @@ builder.Services
     {
         options.InvalidModelStateResponseFactory = ctx =>
         {
-            if (ctx.ModelState.Keys.Except([nameof(UserTask.Title), nameof(UserTask.Priority)]).Any())
+            string? errorField = null;
+            ModelStateEntry? stateEntry = null;
+
+            foreach (var (key, value) in ctx.ModelState)
+            {
+                if (key == nameof(UserTask.Title) || key == "$.title")
+                {
+                    errorField = "title";
+                    stateEntry = value;
+                    break;
+                }
+
+                if (key == nameof(UserTask.Priority) || key == "$.priority")
+                {
+                    errorField = "priority";
+                    stateEntry = value;
+                    break;
+                }
+            }
+
+            if (errorField is null)
             {
                 return new BadRequestObjectResult(ctx.ModelState);
             }
 
-            var firstError = ctx.ModelState
-                .Where(entry => entry.Value?.Errors.Count > 0)
-                .Select(entry => new
+            return new UnprocessableEntityObjectResult(
+                new
                 {
-                    Field = JsonNamingPolicy.CamelCase.ConvertName(entry.Key),
-                    Message = entry.Value!.Errors.First().ErrorMessage
-                })
-                .FirstOrDefault();
-
-            return new UnprocessableEntityObjectResult(firstError);
+                    Field = errorField,
+                    Message = stateEntry!.Errors.First().ErrorMessage
+                });
         };
     });
 
