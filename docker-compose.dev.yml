@@ -1,0 +1,19 @@
+# Development stack: production services plus a Vite dev server with HMR.
+#   docker compose -f docker-compose.dev.yml up --build
+include:
+  - docker-compose.yml
+
+services:
+  frontend:
+    # Replace the production build (nginx + baked-in bundle) entirely.
+    build: !override
+      context: frontend
+      dockerfile: Dockerfile.dev
+    environment:
+      # Read by the dev server at runtime instead of baked in at build time.
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+    volumes:
+      - ./frontend:/app
+      # Anonymous volume keeps the image's Linux node_modules from being
+      # shadowed by the bind mount (or by a host install for another OS).
+      - /app/node_modules

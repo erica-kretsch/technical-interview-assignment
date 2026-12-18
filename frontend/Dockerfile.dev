@@ -1,0 +1,11 @@
+# Development image: Vite dev server with HMR.
+# Source is bind-mounted by docker-compose.dev.yml; only dependencies are baked in.
+FROM node:lts-alpine
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+# Port 3000 matches the production mapping and the API's CORS allow-list.
+EXPOSE 3000
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "3000", "--strictPort"]
