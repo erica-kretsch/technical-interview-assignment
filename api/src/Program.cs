@@ -15,6 +15,8 @@ builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
     {
+        // Parser messages include internal type names.
+        options.AllowInputFormatterExceptionMessages = false;
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
     })
     .ConfigureApiBehaviorOptions(options =>
