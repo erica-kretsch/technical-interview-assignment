@@ -6,6 +6,20 @@ class FakeTaskRepository : ITaskRepository
 {
     private readonly Dictionary<Guid, UserTask> Tasks = [];
 
+    public FakeTaskRepository()
+    {
+        var now = DateTime.UtcNow;
+        var sample = new UserTask(
+            Id: Guid.NewGuid(),
+            Title: "Sample task (in-memory data, lost on restart)",
+            Priority: UserTaskPriority.Medium,
+            DueDate: null,
+            IsDone: false,
+            CreatedAt: now,
+            UpdatedAt: now);
+        Tasks[sample.Id] = sample;
+    }
+
     public async IAsyncEnumerable<UserTask> GetAllAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
