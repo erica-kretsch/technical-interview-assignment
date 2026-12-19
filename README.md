@@ -21,4 +21,6 @@ Some changes need an extra step:
 - **Files in `frontend/public`:** refresh the browser.
 - **Scripts in `db`:** these only run when the database is first created, so changes are not applied to an existing one.
 
+If saved changes are not detected, add `DEV_USE_POLLING=true` to `.env` and restart development mode. This may be necessary on Windows, mainly when the repository is on a Windows drive instead of the WSL filesystem.
+
 If development mode does not start, check the output for API compile errors. The API code must compile at startup.

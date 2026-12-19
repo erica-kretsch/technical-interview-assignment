@@ -77,9 +77,9 @@ tab. The API can still use its production image at this point.
 **Independent Test**: Follow the existing README steps on a fresh clone, then edit source and confirm the
 running app does not change.
 
-- [ ] T011 [US3] Confirm `git diff main --stat -- docker-compose.yml .env.example api/Dockerfile` is empty, and `git diff main -- frontend/Dockerfile` shows only the split of `build` into `deps` and `build`
-- [ ] T012 [US3] Complete steps 1 and 2 of section 7 of `specs/001-dev-hot-reload/quickstart.md` to confirm that `docker-compose.yml` runs with no development behavior after development mode has been used
-- [ ] T013 [US3] Commit the feature files with the user's approval, then complete steps 3 and 4 of section 7 of `specs/001-dev-hot-reload/quickstart.md` to start both modes from a fresh clone in a differently named temporary directory, and remove only that clone's containers and volumes
+- [X] T011 [US3] Confirm `git diff main --stat -- docker-compose.yml .env.example api/Dockerfile` is empty, and `git diff main -- frontend/Dockerfile` shows only the split of `build` into `deps` and `build`
+- [X] T012 [US3] Complete steps 1 and 2 of section 7 of `specs/001-dev-hot-reload/quickstart.md` to confirm that `docker-compose.yml` runs with no development behavior after development mode has been used
+- [X] T013 [US3] Commit the feature files with the user's approval, then complete steps 3 and 4 of section 7 of `specs/001-dev-hot-reload/quickstart.md` to start both modes from a fresh clone in a differently named temporary directory, and remove only that clone's containers and volumes
 
 **Checkpoint**: Standard mode is confirmed unchanged
 
@@ -89,9 +89,9 @@ running app does not change.
 
 **Purpose**: Finish optional polling and the final checks
 
-- [ ] T014 Document `DEV_USE_POLLING=true` in the "Development mode" section of `README.md`, saying it may be necessary on Windows, mainly when the repository is on a Windows drive instead of the WSL filesystem, and that development mode must be restarted after changing it
-- [ ] T015 Complete section 6 of `specs/001-dev-hot-reload/quickstart.md`, reporting the Windows drive case as not verified if it cannot be run
-- [ ] T016 Follow the finished "Development mode" section of `README.md` exactly as written, and confirm with section 1 of `specs/001-dev-hot-reload/quickstart.md` and `git status --short` that the configuration is valid and no temporary edits remain
+- [X] T014 Document `DEV_USE_POLLING=true` in the "Development mode" section of `README.md`, saying it may be necessary on Windows, mainly when the repository is on a Windows drive instead of the WSL filesystem, and that development mode must be restarted after changing it
+- [X] T015 Complete section 6 of `specs/001-dev-hot-reload/quickstart.md`, reporting the Windows drive case as not verified if it cannot be run
+- [X] T016 Follow the finished "Development mode" section of `README.md` exactly as written, and confirm with section 1 of `specs/001-dev-hot-reload/quickstart.md` and `git status --short` that the configuration is valid and no temporary edits remain
 
 ---
 
