@@ -82,6 +82,7 @@ function App() {
                 </Tab.Pane>
                 <Tab.Pane eventKey="upcoming">
                   <TaskList tasks={tasks}
+                            onCreateTask={() => setActiveKey("newtask")}
                             onDeleteTask={handleDeleteTask}
                             onEditTaskDone={handleEditTaskDone} />
                 </Tab.Pane>

@@ -6,11 +6,12 @@ import { formatDueDate } from './utils';
 
 export interface TaskListProps {
     tasks: Task[] | null;
+    onCreateTask: () => void;
     onEditTaskDone: (task: Task) => void;
     onDeleteTask: (task: Task) => void;
 }
 
-export function TaskList({ tasks, onEditTaskDone, onDeleteTask }: TaskListProps) {
+export function TaskList({ tasks, onCreateTask, onEditTaskDone, onDeleteTask }: TaskListProps) {
     const [confirmDeleteTask, setConfirmDeleteTask] = useState<Task | null>(null);
 
     const clearConfirmDeleteTask = () => setConfirmDeleteTask(null);
@@ -19,7 +20,7 @@ export function TaskList({ tasks, onEditTaskDone, onDeleteTask }: TaskListProps)
     if (!tasks?.length) {
         return (
             <p>
-                No tasks yet. Create one to get started.
+                No tasks yet. <Button variant="link" className="p-0 align-baseline" onClick={onCreateTask}>Create one</Button> to get started.
             </p>
         );
     }

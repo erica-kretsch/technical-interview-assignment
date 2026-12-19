@@ -27,7 +27,7 @@ async function apiFetch(uri: string, init?: RequestInit) {
         const errors = await res.json();
         throw new ValidationError(errors.field, errors.message);
     } else {
-        throw new Error(`Status {res.status} does not indicate success.`);
+        throw new Error(`Status ${res.status} does not indicate success.`);
     }
 }
 

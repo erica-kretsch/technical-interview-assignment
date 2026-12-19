@@ -4,7 +4,7 @@ import { TaskItemPlaceholder } from "./TaskItemPlaceholder";
 export function Loading() {
     return (
         <ListGroup>
-            {[...Array(3)].map(_ => <TaskItemPlaceholder />)}
+            {[...Array(3)].map((_, i) => <TaskItemPlaceholder key={i} />)}
         </ListGroup>
     )
 }
