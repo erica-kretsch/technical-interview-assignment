@@ -61,10 +61,10 @@ tab. The API can still use its production image at this point.
 
 **Independent Test**: Change a validation message and see it in the next invalid request.
 
-- [ ] T007 [US2] Add the `api` service to `docker-compose.dev.overrides.yml` using every setting in the "API overrides" table and the `api` row of "Optional polling" in `specs/001-dev-hot-reload/plan.md`
-- [ ] T008 [US2] Restart development mode and complete sections 2 and 4 of `specs/001-dev-hot-reload/quickstart.md`, recording the timing of 10 edits, confirming the `Production` environment in the log, and fixing `docker-compose.dev.overrides.yml` if a check fails
-- [ ] T009 [US2] Complete section 5 of `specs/001-dev-hot-reload/quickstart.md`, confirming that actual 400 and 500 responses expose no internal details, the details of the 500 are in the API log, the database has no host port, and no build output appears under `api/src/`
-- [ ] T010 [US2] Update the "Development mode" section of `README.md` to say that API changes also reload and that `db/` script changes are not applied to an existing database
+- [X] T007 [US2] Add the `api` service to `docker-compose.dev.overrides.yml` using every setting in the "API overrides" table and the `api` row of "Optional polling" in `specs/001-dev-hot-reload/plan.md`
+- [X] T008 [US2] Restart development mode and complete sections 2 and 4 of `specs/001-dev-hot-reload/quickstart.md`, recording the timing of 10 edits, confirming the `Production` environment in the log, and fixing `docker-compose.dev.overrides.yml` if a check fails
+- [X] T009 [US2] Complete section 5 of `specs/001-dev-hot-reload/quickstart.md`, confirming that actual 400 and 500 responses expose no internal details, the details of the 500 are in the API log, the database has no host port, and no build output appears under `api/src/`
+- [X] T010 [US2] Update the "Development mode" section of `README.md` to say that API changes also reload and that `db/` script changes are not applied to an existing database
 
 **Checkpoint**: Frontend and API reloading both work
 

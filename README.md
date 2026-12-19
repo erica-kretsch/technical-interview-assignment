@@ -9,7 +9,7 @@
 Note: the API is available through http://localhost:8000/tasks with healthchecks at http://localhost:8000/health
 
 # Development mode
-Development mode runs the app at the same addresses, but changes saved in `frontend/src` appear in the browser without a rebuild or refresh. Complete steps 1-4 of the setup first.
+Development mode runs the app at the same addresses, but applies code changes while it is running. Changes saved in `frontend/src` appear in the browser without a refresh, and changes saved in `api/src` take effect within a few seconds. API errors appear in the `docker compose` output. Complete steps 1-4 of the setup first.
 
 - Start: `docker compose -f docker-compose.dev.yml up --build`
 - Stop: `docker compose -f docker-compose.dev.yml down`
@@ -19,4 +19,6 @@ Both modes use the same ports and task data, so stop one before starting the oth
 Some changes need an extra step:
 - **Dependencies, `frontend/index.html`, or tool configuration:** stop development mode and start it again with the command above.
 - **Files in `frontend/public`:** refresh the browser.
-- **API code:** stop development mode and start it again with the command above.
+- **Scripts in `db`:** these only run when the database is first created, so changes are not applied to an existing one.
+
+If development mode does not start, check the output for API compile errors. The API code must compile at startup.
