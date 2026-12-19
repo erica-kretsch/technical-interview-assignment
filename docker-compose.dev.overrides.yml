@@ -1,0 +1,32 @@
+# Development settings merged over docker-compose.yml.
+# Do not run this file directly. Run docker-compose.dev.yml instead.
+services:
+  api:
+    # A separate name keeps this image from replacing the production one.
+    image: task-manager-api-dev
+    build:
+      target: build
+    command: dotnet watch --non-interactive run --no-launch-profile
+    environment:
+      # Development would switch to an in-memory repository and detailed error pages.
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8000"
+      # Keeps build output out of the read-only source mount.
+      ArtifactsPath: /tmp/artifacts
+      DOTNET_USE_POLLING_FILE_WATCHER: ${DEV_USE_POLLING:-false}
+    volumes:
+      - ./api/src:/src:ro
+    healthcheck:
+      # Allows time for the first compile.
+      start_period: 2m
+
+  frontend:
+    image: task-manager-frontend-dev
+    build:
+      target: deps
+    command: npm run dev -- --host 0.0.0.0 --port 3000 --strictPort
+    environment:
+      CHOKIDAR_USEPOLLING: ${DEV_USE_POLLING:-false}
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
