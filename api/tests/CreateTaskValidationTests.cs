@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 namespace TaskManager.Api.Tests;
@@ -118,5 +119,23 @@ public class CreateTaskValidationTests
 
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+    }
+
+    [TestCase("""{"title":"a","priority":"low","dueDate":5}""", TestName = "InvalidDueDateHidesInternals")]
+    [TestCase("""{bad""", TestName = "MalformedJsonHidesInternals")]
+    public async Task InvalidJsonHidesInternals(string json)
+    {
+        using var client = new NoDbTaskManagerFactory().CreateClient();
+        using var payload = new StringContent(json, Encoding.UTF8, "application/json");
+
+
+        var response = await client.PostAsync("/tasks", payload);
+
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.That(body, Does.Not.Contain("TaskManager").And.Not.Contain("BytePositionInLine"));
     }
 }
