@@ -7,3 +7,16 @@
 6. Navigate to http://localhost:3000 to access the frontend.
 
 Note: the API is available through http://localhost:8000/tasks with healthchecks at http://localhost:8000/health
+
+# Development mode
+Development mode runs the app at the same addresses, but changes saved in `frontend/src` appear in the browser without a rebuild or refresh. Complete steps 1-4 of the setup first.
+
+- Start: `docker compose -f docker-compose.dev.yml up --build`
+- Stop: `docker compose -f docker-compose.dev.yml down`
+
+Both modes use the same ports and task data, so stop one before starting the other. To stop the standard app, run `docker compose down`. Your tasks are kept when you switch.
+
+Some changes need an extra step:
+- **Dependencies, `frontend/index.html`, or tool configuration:** stop development mode and start it again with the command above.
+- **Files in `frontend/public`:** refresh the browser.
+- **API code:** stop development mode and start it again with the command above.

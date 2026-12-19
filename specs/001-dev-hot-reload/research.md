@@ -23,14 +23,20 @@ included file.
 
 ## 2. Dev images
 
-**Decision**: Target the existing `build` stage in each Dockerfile and set distinct image names.
+**Decision**: Target the existing `build` stage for the API. Split the frontend's `build` stage into `deps`
+and `build`, and target `deps`. Set distinct image names.
 
-**Rationale**: Those stages already contain the required tools and packages. Without distinct names,
+**Rationale**: These stages already contain the required tools and packages. Targeting the frontend's
+original `build` stage ran `npm run build` first, so a type error stopped dev mode from starting. The API
+gains nothing from a split because `dotnet watch` cannot start code that does not compile. Without distinct names,
 both modes would tag the same image, and a later `docker compose up` without `--build` could start the
 dev image.
 
-**Alternatives considered**: Dedicated dev Dockerfiles or stages would avoid running the production
-build at startup, but add files or change production ones.
+**Alternatives considered**:
+
+- *`Dockerfile.dev`*: also avoids the production build, but must be kept in step with the original.
+- *Build argument that skips the build*: puts a development switch in a production file, and setting it for
+  production would break the image build.
 
 ## 3. API reloading
 

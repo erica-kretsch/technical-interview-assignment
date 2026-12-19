@@ -6,9 +6,10 @@
 
 Add an opt-in entry file, `docker-compose.dev.yml`, which includes `docker-compose.yml` merged with
 `docker-compose.dev.overrides.yml`. The overrides file changes only the `api` and `frontend` services.
-Both run from the existing `build` stage of their production
-Dockerfiles, with source bind-mounted read-only. The frontend runs the Vite dev server and the API
-runs `dotnet watch`. No production file or application code changes.
+The API runs from the existing `build` stage of its Dockerfile. The frontend runs from a `deps` stage split
+out of its existing `build` stage, so it can start without a production build. Source is bind-mounted
+read-only. The frontend runs the Vite dev server and the API
+runs `dotnet watch`. Standard mode behaves the same, and no application code changes.
 
 ## Technical Context
 
@@ -33,7 +34,7 @@ The compose structure is confirmed on the installed Docker Compose v2.38.1.
 **Constraints**: No change to standard mode; no database host port; no internal details
 in API errors; no build output written to the source tree
 
-**Scale/Scope**: Two new compose files and a README section
+**Scale/Scope**: Two new compose files, a stage split in `frontend/Dockerfile`, and a README section
 
 ## Constitution Check
 
@@ -42,12 +43,12 @@ in API errors; no build output written to the source tree
 | Principle | Result | How the design complies |
 |-----------|--------|-------------------------|
 | I. One-Command Startup | Pass | `docker-compose.yml` and `.env.example` do not change. |
-| II. Isolated Development Tooling | Pass | All dev configuration is in two separate files, neither of which Compose loads automatically. Separate image names keep dev images from replacing production ones. |
+| II. Isolated Development Tooling | Pass | All dev configuration is in two separate files, neither of which Compose loads automatically. The `deps` stage has no dev settings, and the production build runs the same steps. Separate image names keep dev images from replacing production ones. |
 | III. Private Database | Pass | The dev files do not override `db`, so no port is published. |
 | IV. No Committed Secrets | Pass | The dev files contain no credentials. |
 | V. Opaque API Errors | Pass, verify | The API stays in the `Production` environment, so the developer exception page is off. The fix for type names in 400 responses is already on `main`. The quickstart checks actual 400 and 500 responses. |
 | VI. Observed Behavior Defines Done | Pending | Requires the quickstart to be run in the stack during implementation. |
-| VII. Smallest Working Change | Pass | Reuses existing Dockerfile stages. No new Dockerfile, package, or code change. |
+| VII. Smallest Working Change | Pass | Reuses the existing Dockerfiles, with one stage split. No new Dockerfile, package, or code change. |
 
 ## Design
 
@@ -83,7 +84,7 @@ database with an in-memory repository, which would lose tasks on restart and bre
 | Setting | Value | Reason |
 |---------|-------|--------|
 | `image` | `task-manager-frontend-dev` | Avoids overwriting the production image tag. |
-| `build.target` | `build` | This stage has Node, installed packages, and `VITE_API_BASE_URL`. |
+| `build.target` | `deps` | This stage has Node, installed packages, the source, and `VITE_API_BASE_URL`, but does not run the production build. |
 | `command` | `npm run dev -- --host 0.0.0.0 --port 3000 --strictPort` | Matches the production address and the API's allowed CORS origin. |
 | `volumes` | `./frontend/src:/app/src:ro`, `./frontend/public:/app/public:ro` | Covers application source while leaving the image's `node_modules` in place. |
 
@@ -105,8 +106,9 @@ Windows, particularly when the repository is on a Windows drive instead of the W
 - Changes to dependencies, `index.html`, or tool configuration require restarting the dev command
   with `--build`.
 - Changes to files in `frontend/public/` may need a manual browser refresh.
-- The `build` stages also run the production build, so code that does not compile when dev mode is
-  *started* stops startup. Errors introduced while it is running are recoverable.
+- The API's `build` stage also publishes the API, so API code that does not compile when dev mode is
+  *started* stops startup. Errors introduced while it is running are recoverable. Frontend type errors do
+  not stop startup.
 
 ## Project Structure
 
@@ -133,7 +135,7 @@ docker-compose.yml                # Unchanged
 README.md                         # Add development mode instructions
 api/Dockerfile                    # Unchanged; build stage reused
 api/src/                          # Unchanged; mounted in dev mode
-frontend/Dockerfile               # Unchanged; build stage reused
+frontend/Dockerfile               # Split build stage into deps and build
 frontend/src/                     # Unchanged; mounted in dev mode
 frontend/public/                  # Unchanged; mounted in dev mode
 ```

@@ -14,10 +14,12 @@ edit when its check is complete.
 ```bash
 docker compose -f docker-compose.dev.yml config --quiet
 docker compose -f docker-compose.dev.yml config | grep 'published:'
-git diff main --stat -- docker-compose.yml .env.example api/Dockerfile frontend/Dockerfile
+git diff main --stat -- docker-compose.yml .env.example api/Dockerfile
+git diff main -- frontend/Dockerfile
 ```
 
-**Expect**: the first command succeeds, the second lists only ports 8000 and 3000, and the third prints nothing.
+**Expect**: the first command succeeds, the second lists only ports 8000 and 3000, the third prints nothing, and the
+fourth shows only the split of `build` into `deps` and `build`.
 
 ## 2. Development startup
 
@@ -38,6 +40,8 @@ the API log says `Hosting environment: Production`. Create a task for the checks
 5. Change `frontend/public/favicon.svg`, then refresh. **Expect**: the new file is served without a
    rebuild.
 6. Make 10 component or style edits. **Expect**: all appear, at least 9 within 2 seconds.
+7. Stop development mode, add a type error such as `export const oops: number = "text";` to
+   `frontend/src/utils.ts`, and start it again. **Expect**: the app starts.
 
 ## 4. API edits (FR-005, FR-006, FR-007, SC-002, SC-005)
 

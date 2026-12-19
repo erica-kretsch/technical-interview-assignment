@@ -24,7 +24,7 @@ stack; T013 uses it only inside its temporary clone. Revert every temporary sour
 
 **Purpose**: Confirm the starting point
 
-- [ ] T001 Confirm Docker is running, `.env` exists, ports 3000 and 8000 are free, and `docker compose -f docker-compose.yml config --quiet` succeeds; stop if any check fails
+- [X] T001 Confirm Docker is running, `.env` exists, ports 3000 and 8000 are free, and `docker compose -f docker-compose.yml config --quiet` succeeds; stop if any check fails
 
 ---
 
@@ -32,8 +32,8 @@ stack; T013 uses it only inside its temporary clone. Revert every temporary sour
 
 **Purpose**: Create the opt-in compose structure both reload stories need
 
-- [ ] T002 Create `docker-compose.dev.overrides.yml` with an empty `services: {}` mapping and a comment saying to run `docker-compose.dev.yml` instead
-- [ ] T003 Create `docker-compose.dev.yml` with the single `include` entry shown under "Compose files" in `specs/001-dev-hot-reload/plan.md`, then confirm `docker compose -f docker-compose.dev.yml config --quiet` succeeds
+- [X] T002 Create `docker-compose.dev.overrides.yml` with an empty `services: {}` mapping and a comment saying to run `docker-compose.dev.yml` instead
+- [X] T003 Create `docker-compose.dev.yml` with the single `include` entry shown under "Compose files" in `specs/001-dev-hot-reload/plan.md`, then confirm `docker compose -f docker-compose.dev.yml config --quiet` succeeds
 
 **Checkpoint**: The dev entry file loads and matches standard mode
 
@@ -46,9 +46,10 @@ stack; T013 uses it only inside its temporary clone. Revert every temporary sour
 **Independent Test**: Start development mode, change visible text and a style, and see both in the open
 tab. The API can still use its production image at this point.
 
-- [ ] T004 [US1] Add the `frontend` service to `docker-compose.dev.overrides.yml` using every setting in the "Frontend overrides" table and the `frontend` row of "Optional polling" in `specs/001-dev-hot-reload/plan.md`
-- [ ] T005 [US1] Start development mode and complete section 3 of `specs/001-dev-hot-reload/quickstart.md` in a browser, recording the timing of 10 edits and fixing `docker-compose.dev.overrides.yml` if a check fails
-- [ ] T006 [US1] Add a "Development mode" section to `README.md` with the start, stop, and mode-switching commands from `specs/001-dev-hot-reload/contracts/dev-mode.md`, stating that dependency, `index.html`, and tool configuration changes need a restart with `--build`
+- [X] T004 [US1] Add the `frontend` service to `docker-compose.dev.overrides.yml` using every setting in the "Frontend overrides" table and the `frontend` row of "Optional polling" in `specs/001-dev-hot-reload/plan.md`
+- [X] T005 [US1] Start development mode and complete section 3 of `specs/001-dev-hot-reload/quickstart.md` in a browser, recording the timing of 10 edits and fixing `docker-compose.dev.overrides.yml` if a check fails
+- [X] T006 [US1] Add a "Development mode" section to `README.md` with the start, stop, and mode-switching commands from `specs/001-dev-hot-reload/contracts/dev-mode.md`, stating that dependency, `index.html`, and tool configuration changes need a restart with `--build`
+- [X] T017 [US1] Split the `build` stage of `frontend/Dockerfile` into `deps` and `build`, target `deps` in `docker-compose.dev.overrides.yml`, and repeat section 3 of `specs/001-dev-hot-reload/quickstart.md`, including starting with a type error (added after the T001-T006 review)
 
 **Checkpoint**: Frontend hot reloading works and is documented
 
@@ -76,7 +77,7 @@ tab. The API can still use its production image at this point.
 **Independent Test**: Follow the existing README steps on a fresh clone, then edit source and confirm the
 running app does not change.
 
-- [ ] T011 [US3] Confirm `git diff main --stat -- docker-compose.yml .env.example api/Dockerfile frontend/Dockerfile` is empty
+- [ ] T011 [US3] Confirm `git diff main --stat -- docker-compose.yml .env.example api/Dockerfile` is empty, and `git diff main -- frontend/Dockerfile` shows only the split of `build` into `deps` and `build`
 - [ ] T012 [US3] Complete steps 1 and 2 of section 7 of `specs/001-dev-hot-reload/quickstart.md` to confirm that `docker-compose.yml` runs with no development behavior after development mode has been used
 - [ ] T013 [US3] Commit the feature files with the user's approval, then complete steps 3 and 4 of section 7 of `specs/001-dev-hot-reload/quickstart.md` to start both modes from a fresh clone in a differently named temporary directory, and remove only that clone's containers and volumes
 
@@ -99,7 +100,7 @@ running app does not change.
 ```text
 Setup (T001)
   └─> Foundational (T002 → T003)
-        ├─> US1 (T004 → T005 → T006)
+        ├─> US1 (T004 → T005 → T006 → T017)
         └─> US2 (T007 → T008 → T009 → T010)
               US1 and US2 ─> US3 (T011 → T012 → T013) ─> Polish (T014 → T015 → T016)
 ```
@@ -119,7 +120,7 @@ and database volume, so running them together would cause conflicts. This applie
 
 ### MVP First (User Story 1 Only)
 
-1. Complete T001 to T006.
+1. Complete T001 to T006 and T017.
 2. Run T011 to T013 before releasing, because standard mode must stay unchanged. T012 and T013 then cover
    only the frontend edits and the README as they stand.
 
