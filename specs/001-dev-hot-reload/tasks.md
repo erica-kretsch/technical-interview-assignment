@@ -16,7 +16,7 @@ as Principle VI of the constitution requires.
 - All paths are relative to the repository root
 
 **Safety**: Both modes share the existing `db-data` volume. Never run `down -v` against this repository's
-stack. Revert every temporary source edit made during a check.
+stack; T013 uses it only inside its temporary clone. Revert every temporary source edit made during a check.
 
 ---
 
@@ -62,14 +62,14 @@ tab. The API can still use its production image at this point.
 
 - [ ] T007 [US2] Add the `api` service to `docker-compose.dev.overrides.yml` using every setting in the "API overrides" table and the `api` row of "Optional polling" in `specs/001-dev-hot-reload/plan.md`
 - [ ] T008 [US2] Restart development mode and complete sections 2 and 4 of `specs/001-dev-hot-reload/quickstart.md`, recording the timing of 10 edits, confirming the `Production` environment in the log, and fixing `docker-compose.dev.overrides.yml` if a check fails
-- [ ] T009 [US2] Complete section 5 of `specs/001-dev-hot-reload/quickstart.md`, confirming that an actual 500 response exposes no internal details, the details are in the API log, the database has no host port, and no build output appears under `api/src/`
+- [ ] T009 [US2] Complete section 5 of `specs/001-dev-hot-reload/quickstart.md`, confirming that actual 400 and 500 responses expose no internal details, the details of the 500 are in the API log, the database has no host port, and no build output appears under `api/src/`
 - [ ] T010 [US2] Update the "Development mode" section of `README.md` to say that API changes also reload and that `db/` script changes are not applied to an existing database
 
 **Checkpoint**: Frontend and API reloading both work
 
 ---
 
-## Phase 5: User Story 3 - Keep the standard startup unchanged (Priority: P3)
+## Phase 5: User Story 3 - Keep standard mode unchanged (Priority: P3)
 
 **Goal**: The existing setup steps still give the same production-style app.
 
@@ -78,7 +78,7 @@ running app does not change.
 
 - [ ] T011 [US3] Confirm `git diff main --stat -- docker-compose.yml .env.example api/Dockerfile frontend/Dockerfile` is empty
 - [ ] T012 [US3] Complete steps 1 and 2 of section 7 of `specs/001-dev-hot-reload/quickstart.md` to confirm that `docker-compose.yml` runs with no development behavior after development mode has been used
-- [ ] T013 [US3] Complete step 3 of section 7 of `specs/001-dev-hot-reload/quickstart.md` using a fresh clone in a differently named temporary directory, then remove only that clone's containers and volume
+- [ ] T013 [US3] Commit the feature files with the user's approval, then complete steps 3 and 4 of section 7 of `specs/001-dev-hot-reload/quickstart.md` to start both modes from a fresh clone in a differently named temporary directory, and remove only that clone's containers and volumes
 
 **Checkpoint**: Standard mode is confirmed unchanged
 
@@ -120,7 +120,8 @@ and database volume, so running them together would cause conflicts. This applie
 ### MVP First (User Story 1 Only)
 
 1. Complete T001 to T006.
-2. Run T011 to T013 before releasing, because standard mode must stay unchanged.
+2. Run T011 to T013 before releasing, because standard mode must stay unchanged. T012 and T013 then cover
+   only the frontend edits and the README as they stand.
 
 ### Incremental Delivery
 
@@ -133,4 +134,4 @@ and database volume, so running them together would cause conflicts. This applie
 ## Notes
 
 - A check that was not run must be reported as not verified, not marked complete.
-- Commit after each phase if the user has asked for commits.
+- Commit after each phase if the user has asked for commits. T013 needs the feature files committed.

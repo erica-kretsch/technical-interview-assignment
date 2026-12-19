@@ -30,7 +30,7 @@ The compose structure is confirmed on the installed Docker Compose v2.38.1.
 
 **Performance Goals**: Frontend edits visible within 2 seconds; API edits effective within 10 seconds
 
-**Constraints**: No change to production compose behavior; no database host port; no internal details
+**Constraints**: No change to standard mode; no database host port; no internal details
 in API errors; no build output written to the source tree
 
 **Scale/Scope**: Two new compose files and a README section
@@ -45,7 +45,7 @@ in API errors; no build output written to the source tree
 | II. Isolated Development Tooling | Pass | All dev configuration is in two separate files, neither of which Compose loads automatically. Separate image names keep dev images from replacing production ones. |
 | III. Private Database | Pass | The dev files do not override `db`, so no port is published. |
 | IV. No Committed Secrets | Pass | The dev files contain no credentials. |
-| V. Opaque API Errors | Pass, verify | The API stays in the `Production` environment, so the developer exception page is off. The quickstart checks an actual 500 response. |
+| V. Opaque API Errors | Pass, verify | The API stays in the `Production` environment, so the developer exception page is off. The fix for type names in 400 responses is already on `main`. The quickstart checks actual 400 and 500 responses. |
 | VI. Observed Behavior Defines Done | Pending | Requires the quickstart to be run in the stack during implementation. |
 | VII. Smallest Working Change | Pass | Reuses existing Dockerfile stages. No new Dockerfile, package, or code change. |
 
@@ -104,6 +104,7 @@ Windows, particularly when the repository is on a Windows drive instead of the W
 
 - Changes to dependencies, `index.html`, or tool configuration require restarting the dev command
   with `--build`.
+- Changes to files in `frontend/public/` may need a manual browser refresh.
 - The `build` stages also run the production build, so code that does not compile when dev mode is
   *started* stops startup. Errors introduced while it is running are recoverable.
 

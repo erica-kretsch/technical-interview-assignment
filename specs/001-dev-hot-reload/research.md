@@ -57,8 +57,9 @@ build at startup, but add files or change production ones.
 on the developer exception page. That would break FR-007 and FR-010. The test above confirmed that the
 API reports `Production` when the profile is skipped.
 
-**Open check**: The body of a 500 response was not captured in that test because the request timed out
-without a database. The quickstart covers it.
+**Evidence**: In the standard containers, stopping the database after a successful request gave a 500 with
+an empty body in under a second, and the details went to the API log. The quickstart repeats this check in
+development mode.
 
 ## 5. Build output
 

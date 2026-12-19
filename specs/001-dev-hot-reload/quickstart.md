@@ -13,11 +13,11 @@ edit when its check is complete.
 
 ```bash
 docker compose -f docker-compose.dev.yml config --quiet
-docker compose -f docker-compose.dev.yml config --format json | jq '.services.db.ports'
+docker compose -f docker-compose.dev.yml config | grep 'published:'
 git diff main --stat -- docker-compose.yml .env.example api/Dockerfile frontend/Dockerfile
 ```
 
-**Expect**: the first command succeeds, the second prints `null`, and the third prints nothing.
+**Expect**: the first command succeeds, the second lists only ports 8000 and 3000, and the third prints nothing.
 
 ## 2. Development startup
 
@@ -34,7 +34,10 @@ the API log says `Hosting environment: Production`. Create a task for the checks
 2. Type in the new task form, then change a style in `frontend/src/App.css`. **Expect**: the style
    changes and the typed text remains.
 3. Save a syntax error, then fix it. **Expect**: the error is shown, then the app recovers.
-4. Make 10 edits. **Expect**: all appear, at least 9 within 2 seconds.
+4. Save changes to two components at once. **Expect**: the tab settles on the final state of both.
+5. Change `frontend/public/favicon.svg`, then refresh. **Expect**: the new file is served without a
+   rebuild.
+6. Make 10 component or style edits. **Expect**: all appear, at least 9 within 2 seconds.
 
 ## 4. API edits (FR-005, FR-006, FR-007, SC-002, SC-005)
 
@@ -52,15 +55,18 @@ the API log says `Hosting environment: Production`. Create a task for the checks
 ## 5. Errors and isolation (FR-009, FR-010)
 
 ```bash
+curl -i -X POST http://localhost:8000/tasks -H 'Content-Type: application/json' \
+  -d '{"title":"a","priority":"low","dueDate":5}'
+curl -s -o /dev/null http://localhost:8000/tasks
 docker compose -f docker-compose.dev.yml stop db
-curl -i http://localhost:8000/tasks
+curl -i --max-time 60 http://localhost:8000/tasks
 docker compose -f docker-compose.dev.yml start db
 docker compose -f docker-compose.dev.yml ps db
 git status --short
 ```
 
-**Expect**: a 500 response with no exception, stack trace, or connection details; full details in the API
-log; no host port listed for `db`; and no build output in the working tree.
+**Expect**: a 400 response with no internal type names or parser details; then a 500 response with no
+exception, stack trace, or connection details; full details of the 500 in the API log; no host port listed for `db`; and no build output in the working tree. If the last request times out, the check has failed.
 
 ## 6. Polling
 
@@ -81,6 +87,9 @@ as not verified.
 1. Run the dev `down` command, then `docker compose up --build`. **Expect**: the app works, the frontend
    is served by Nginx, and the task is still there.
 2. Edit a frontend and an API source file. **Expect**: the running app does not change.
-3. In a temporary fresh clone, with the original stack stopped, copy `.env.example` to `.env` and run
-   `docker compose up --build`. Use a different directory name so it gets a new, empty database volume.
-   **Expect**: the app starts with no other steps.
+3. Commit the feature files, because a clone contains only committed work. Stop the original stack, then
+   clone this branch into a temporary directory with a different name so it gets its own empty database
+   volume. Copy `.env.example` to `.env` and run `docker compose up --build`. **Expect**: the app starts
+   with no other steps.
+4. In that clone only, run `docker compose down -v`, then start development mode using only the README
+   (SC-003). **Expect**: the app starts with one command. Run `down -v` in the clone again when finished.

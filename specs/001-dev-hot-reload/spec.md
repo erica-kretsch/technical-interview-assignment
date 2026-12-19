@@ -55,9 +55,9 @@ invalid request returns the new message with no manual command.
 
 ---
 
-### User Story 3 - Keep the standard startup unchanged (Priority: P3)
+### User Story 3 - Keep standard mode unchanged (Priority: P3)
 
-A person who follows the existing setup steps gets the same production-style app as before, with no
+Standard mode is the app started by the existing setup steps. A person who follows those steps gets the same production-style app as before, with no
 development behavior.
 
 **Why this priority**: This protects existing behavior rather than adding value by itself. It is
@@ -68,9 +68,9 @@ edit a source file and confirm the running app does not change.
 
 **Acceptance Scenarios**:
 
-1. **Given** a fresh clone with the example settings copied, **When** the standard startup command
-   is run, **Then** the app starts with no additional steps and no development tooling active.
-2. **Given** development mode was used and stopped, **When** the standard startup command is run,
+1. **Given** a fresh clone with the example settings copied, **When** standard mode is
+   started, **Then** the app starts with no additional steps and no development tooling active.
+2. **Given** development mode was used and stopped, **When** standard mode is started,
    **Then** the production-style app runs with no development behavior.
 
 ### Edge Cases
@@ -89,24 +89,26 @@ edit a source file and confirm the running app does not change.
 
 - **FR-001**: Developers MUST be able to start the complete app in development mode with one
   documented command, after the existing settings-file setup.
-- **FR-002**: Development mode MUST be explicitly requested and MUST NOT activate through the
-  standard startup command.
-- **FR-003**: In development mode, saved frontend source changes MUST appear in an open browser tab
-  without a manual refresh, rebuild, or restart.
+- **FR-002**: Development mode MUST be explicitly requested and MUST NOT activate when standard
+  mode is started.
+- **FR-003**: In development mode, saved changes to frontend components and styles MUST appear in an
+  open browser tab without a manual refresh, rebuild, or restart. Changes to the HTML entry page or tool
+  configuration MAY require restarting development mode. Changes to static files MAY require a manual
+  refresh.
 - **FR-004**: Frontend style changes MUST preserve unsaved input on the page.
 - **FR-005**: In development mode, saved API source changes MUST take effect without a manual
   rebuild or restart.
 - **FR-006**: After an invalid edit, development mode MUST show the error to the developer and
   recover once a valid edit is saved.
 - **FR-007**: Reloading MUST NOT delete or reset stored tasks.
-- **FR-008**: Adding development mode MUST NOT change the behavior of the standard startup or require
+- **FR-008**: Adding development mode MUST NOT change the behavior of standard mode or require
   additional setup for it.
 - **FR-009**: The database MUST NOT be reachable from the host in development mode.
 - **FR-010**: API error responses in development mode MUST NOT expose internal details. Developers
   MUST be able to find those details in the development output.
 - **FR-011**: The app and API MUST be available at the same local addresses in both modes.
 - **FR-012**: The README MUST explain how to start and stop development mode, switch modes, apply
-  dependency changes, and turn on the optional file-detection setting, which may be necessary on
+  dependency and configuration changes, and turn on the optional file-detection setting, which may be necessary on
   Windows.
 
 ## Success Criteria *(mandatory)*
